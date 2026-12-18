@@ -5,3 +5,19 @@ Format: Provide the answer in form of full HTML code that
 can be inserted into the main index.html file, all the necessary styles
 and include the scripts in a single file. If you cannot create a file
 for downloads, then display its contents.
+
+Context: we are making a webpage like Landing Page with only one Page
+and no other moves or links to other pages.
+
+Task: create a page for generating word synonyms from the english and ukranian dictionary:
+- there will be two modes - words either enterted in ukrainian and synonyms 
+    in ukranina too or - words entered in english and synonyms in english.
+- the user can choose in which langauge they want to work in
+- the user enters a word e.g. "sad" - one of possible synonyms could be "gloomy" or "depressing"
+- the words should be the same word class 
+- there should be two synonyms for each word taken from the dictionary
+
+
+
+--------------------------------------------------
+Result of Prompt 1. -> index1.html

@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synonym Finder | Word Dictionary</title>
+
+<style>
+:root {
+    --primary: #6558d3;
+    --primary-dark: #5145b5;
+    --bg: #f5f6fc;
+    --text: #202136;
+    --muted: #77798d;
+    --border: #e7e7f0;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    height: 76px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.header-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 65px 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 720px;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.eyebrow {
+    display: inline-block;
+    background: #eae8ff;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -1.7px;
+    margin-bottom: 15px;
+}
+
+.intro p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 510px;
+    margin: auto;
+}
+
+.panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 34px;
+    box-shadow: 0 12px 40px rgba(34, 34, 80, 0.045);
+}
+
+.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.language-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 27px;
+}
+
+.language-option {
+    border: 1.5px solid var(--border);
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    transition: 0.2s;
+    text-align: left;
+}
+
+.language-option:hover {
+    border-color: var(--primary);
+}
+
+.language-option.active {
+    border-color: var(--primary);
+    background: #f5f3ff;
+}
+
+.flag {
+    font-size: 24px;
+}
+
+.language-name {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.language-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+input {
+    width: 100%;
+    height: 57px;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0 48px 0 16px;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: 0.2s;
+    font-family: inherit;
+}
+
+input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(101, 88, 211, 0.09);
+}
+
+.clear-btn {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #999;
+    cursor: pointer;
+    display: none;
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 9px;
+}
+
+.search-btn {
+    width: 100%;
+    height: 54px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 22px;
+    transition: 0.2s;
+}
+
+.search-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.search-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.result {
+    margin-top: 26px;
+    display: none;
+    animation: appear 0.3s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.result-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 10px;
+}
+
+.result-heading h2 {
+    font-size: 17px;
+}
+
+.pos-badge {
+    font-size: 11px;
+    color: var(--primary);
+    background: #f0eeff;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.original-word {
+    background: #f7f7fb;
+    border: 1px solid var(--border);
+    padding: 17px;
+    border-radius: 11px;
+    margin-bottom: 13px;
+}
+
+.original-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.original-value {
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.synonyms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.synonym-card {
+    border: 1px solid #e6e2ff;
+    background: #faf9ff;
+    border-radius: 11px;
+    padding: 18px;
+}
+
+.synonym-number {
+    font-size: 10px;
+    color: var(--primary);
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.synonym-word {
+    font-size: 19px;
+    font-weight: 750;
+    word-break: break-word;
+}
+
+.source {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 17px;
+}
+
+.status {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+}
+
+.status.error {
+    display: block;
+    background: #fff1f0;
+    color: #b63b36;
+}
+
+.status.info {
+    display: block;
+    background: #f0f3ff;
+    color: #505b9c;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    font-size: 12px;
+    color: var(--muted);
+    background: white;
+    border-top: 1px solid var(--border);
+}
+
+@media(max-width: 550px) {
+    header {
+        padding: 0 5%;
+    }
+
+    .header-label {
+        font-size: 11px;
+    }
+
+    main {
+        padding: 40px 15px;
+        align-items: flex-start;
+    }
+
+    .panel {
+        padding: 23px 18px;
+    }
+
+    .language-options {
+        gap: 8px;
+    }
+
+    .language-option {
+        padding: 12px 9px;
+        gap: 7px;
+    }
+
+    .language-name {
+        font-size: 12px;
+    }
+
+    .synonyms {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+    <div class="logo">Synonym<span>Finder.</span></div>
+    <div class="header-label">ENGLISH & UKRAINIAN DICTIONARY</div>
+</header>
+
+<main>
+<div class="container">
+
+    <div class="intro">
+        <div class="eyebrow">YOUR WORD, REIMAGINED</div>
+        <h1>Find the perfect<br>word.</h1>
+        <p>
+            Discover two dictionary-based synonyms for any
+            English or Ukrainian word. Find the right expression
+            for exactly what you want to say.
+        </p>
+    </div>
+
+    <div class="panel">
+
+        <label class="field-label">Choose your language</label>
+
+        <div class="language-options">
+
+            <button class="language-option active"
+                    id="englishBtn"
+                    type="button"
+                    onclick="setLanguage('en')">
+
+                <span class="flag">🇬🇧</span>
+                <span>
+                    <div class="language-name">English</div>
+                    <div class="language-subtitle">English synonyms</div>
+                </span>
+            </button>
+
+            <button class="language-option"
+                    id="ukrainianBtn"
+                    type="button"
+                    onclick="setLanguage('uk')">
+
+                <span class="flag">🇺🇦</span>
+                <span>
+                    <div class="language-name">Ukrainian</div>
+                    <div class="language-subtitle">Українські синоніми</div>
+                </span>
+            </button>
+
+        </div>
+
+        <label class="field-label" id="inputLabel">
+            Enter an English word
+        </label>
+
+        <div class="input-wrapper">
+            <input
+                type="text"
+                id="wordInput"
+                placeholder="e.g. sad, beautiful, happy..."
+                autocomplete="off"
+                spellcheck="false"
+            >
+            <button class="clear-btn"
+                    id="clearBtn"
+                    type="button"
+                    onclick="clearInput()">×</button>
+        </div>
+
+        <div class="hint" id="inputHint">
+            Enter one English word to discover its synonyms.
+        </div>
+
+        <button class="search-btn" id="searchBtn"
+                type="button" onclick="findSynonyms()">
+            Find synonyms →
+        </button>
+
+        <div class="status" id="status"></div>
+
+        <section class="result" id="result">
+
+            <div class="result-heading">
+                <h2>Dictionary results</h2>
+                <span class="pos-badge" id="posBadge">ADJECTIVE</span>
+            </div>
+
+            <div class="original-word">
+                <div class="original-label">YOUR WORD</div>
+                <div class="original-value" id="originalWord"></div>
+            </div>
+
+            <div class="synonyms" id="synonymsList"></div>
+
+            <div class="source" id="source"></div>
+
+        </section>
+
+    </div>
+</div>
+</main>
+
+<footer>
+    SynonymFinder · A simple dictionary for better writing.
+</footer>
+
+</div>
+
+<script>
+let currentLanguage = "en";
+
+const input = document.getElementById("wordInput");
+const searchBtn = document.getElementById("searchBtn");
+const statusBox = document.getElementById("status");
+const resultBox = document.getElementById("result");
+const clearBtn = document.getElementById("clearBtn");
+
+const languageSettings = {
+    en: {
+        label: "Enter an English word",
+        placeholder: "e.g. sad, beautiful, happy...",
+        hint: "Enter one English word to discover its synonyms.",
+        button: "Find synonyms →",
+        loading: "Searching the English dictionary...",
+        empty: "No suitable synonyms were found for this word.",
+        invalid: "Please enter an English word.",
+        error: "The dictionary could not be reached. Please try again."
+    },
+    uk: {
+        label: "Введіть українське слово",
+        placeholder: "Наприклад: сумний, красивий, щасливий...",
+        hint: "Введіть одне українське слово, щоб знайти синоніми.",
+        button: "Знайти синоніми →",
+        loading: "Пошук в українському словнику...",
+        empty: "Не вдалося знайти достатньо синонімів для цього слова.",
+        invalid: "Будь ласка, введіть українське слово.",
+        error: "Не вдалося підключитися до словника. Спробуйте ще раз."
+    }
+};
+
+function setLanguage(language) {
+    currentLanguage = language;
+
+    document.getElementById("englishBtn")
+        .classList.toggle("active", language === "en");
+
+    document.getElementById("ukrainianBtn")
+        .classList.toggle("active", language === "uk");
+
+    const settings = languageSettings[language];
+
+    document.getElementById("inputLabel").textContent = settings.label;
+    document.getElementById("inputHint").textContent = settings.hint;
+
+    input.placeholder = settings.placeholder;
+    searchBtn.textContent = settings.button;
+
+    input.value = "";
+    clearBtn.style.display = "none";
+
+    resultBox.style.display = "none";
+    hideStatus();
+}
+
+function clearInput() {
+    input.value = "";
+    clearBtn.style.display = "none";
+    input.focus();
+    resultBox.style.display = "none";
+    hideStatus();
+}
+
+input.addEventListener("input", () => {
+    clearBtn.style.display = input.value ? "block" : "none";
+});
+
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        findSynonyms();
+    }
+});
+
+function showStatus(message, type = "info") {
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
+}
+
+function hideStatus() {
+    statusBox.textContent = "";
+    statusBox.className = "status";
+}
+
+function setLoading(loading) {
+    searchBtn.disabled = loading;
+    searchBtn.textContent = loading
+        ? "Searching..."
+        : languageSettings[currentLanguage].button;
+}
+
+function normalizeWord(word) {
+    return word.trim().toLocaleLowerCase(
+        currentLanguage === "uk" ? "uk-UA" : "en-US"
+    );
+}
+
+function posName(pos) {
+    const names = {
+        n: "NOUN",
+        v: "VERB",
+        adj: "ADJECTIVE",
+        a: "ADJECTIVE",
+        r: "ADVERB",
+        adv: "ADVERB"
+    };
+
+    return names[pos] || "WORD";
+}
+
+// ENGLISH DICTIONARY
+async function getEnglishSynonyms(word) {
+
+    const base = "https://api.datamuse.com/words";
+
+    // First determine the original word's part of speech.
+    const originalUrl =
+        `${base}?sp=${encodeURIComponent(word)}&md=p&max=20`;
+
+    const originalResponse = await fetch(originalUrl);
+
+    if (!originalResponse.ok) {
+        throw new Error("English dictionary unavailable");
+    }
+
+    const originalData = await originalResponse.json();
+
+    const originalEntry = originalData.find(item =>
+        item.word.toLowerCase() === word.toLowerCase()
+    );
+
+    if (!originalEntry || !originalEntry.tags) {
+        return null;
+    }
+
+    const possiblePOS = originalEntry.tags
+        .filter(tag => ["n", "v", "adj", "adv"].includes(tag));
+
+    if (!possiblePOS.length) {
+        return null;
+    }
+
+    // Try the most common part of speech first.
+    for (const pos of possiblePOS) {
+
+        const synonymUrl =
+            `${base}?rel_syn=${encodeURIComponent(word)}&md=p&max=100`;
+
+        const synonymResponse = await fetch(synonymUrl);
+
+        if (!synonymResponse.ok) {
+            throw new Error("Synonym search unavailable");
+        }
+
+        const synonymData = await synonymResponse.json();
+
+        const synonyms = synonymData
+            .filter(item => {
+                const tags = item.tags || [];
+
+                return tags.includes(pos) &&
+                    item.word.toLowerCase() !== word.toLowerCase() &&
+                    !item.word.includes(" ");
+            })
+            .map(item => item.word);
+
+        const unique = [...new Set(synonyms)];
+
+        if (unique.length >= 2) {
+            return {
+                word,
+                synonyms: unique.slice(0, 2),
+                pos
+            };
+        }
+    }
+
+    return null;
+}
+
+// UKRAINIAN DICTIONARY
+async function getUkrainianSynonyms(word) {
+
+    const API = "https://wordnet.lang.org.ua/api/v1";
+
+    // Search Ukrainian WordNet.
+    const searchUrl =
+        `${API}/synsets?q=${encodeURIComponent(word)}&pos=all&limit=30`;
+
+    const searchResponse = await fetch(searchUrl);
+
+    if (!searchResponse.ok) {
+        throw new Error("Ukrainian dictionary unavailable");
+    }
+
+    const searchData = await searchResponse.json();
+
+    const entries = searchData.items || searchData.results || [];
+
+    // Prioritise an exact word match.
+    const exactEntries = entries.filter(entry => {
+        const label = (entry.label || "").toLowerCase();
+        return label === word.toLowerCase() &&
+               entry.label_kind !== "description";
+    });
+
+    for (const entry of exactEntries) {
+
+        if (!entry.id) continue;
+
+        const detailResponse = await fetch(
+            `${API}/synsets/${encodeURIComponent(entry.id)}`
+        );
+
+        if (!detailResponse.ok) continue;
+
+        const detail = await detailResponse.json();
+
+        const pos = detail.pos || entry.pos;
+
+        // Only use the main synonym relation.
+        const synonyms = extractUkrainianSynonyms(detail, word);
+
+        const unique = [...new Set(synonyms)];
+
+        if (unique.length >= 2) {
+            return {
+                word,
+                synonyms: unique.slice(0, 2),
+                pos: pos || "WORD"
+            };
+        }
+    }
+
+    return null;
+}
+
+// Extract accepted synonym relations from WordNet data.
+function extractUkrainianSynonyms(data, originalWord) {
+
+    const found = [];
+
+    function walk(value) {
+
+        if (!value || typeof value !== "object") return;
+
+        if (Array.isArray(value)) {
+            value.forEach(walk);
+            return;
+        }
+
+        for (const [key, item] of Object.entries(value)) {
+
+            if (
+                /synonym|synonyms|синонім/i.test(key) &&
+                Array.isArray(item)
+            ) {
+                item.forEach(candidate => {
+
+                    if (typeof candidate === "string") {
+                        found.push(candidate);
+                    } else if (candidate && typeof candidate === "object") {
+                        const label = candidate.label ||
+                                      candidate.word ||
+                                      candidate.lemma;
+
+                        if (label) found.push(label);
+                    }
+                });
+            }
+
+            // Do not mistake unrelated relations for synonyms.
+            if (key !== "synonyms" && key !== "synonym") {
+                if (typeof item === "object") walk(item);
+            }
+        }
+    }
+
+    walk(data);
+
+    return found.filter(word => {
+        return typeof word === "string" &&
+            word.toLowerCase() !== originalWord.toLowerCase() &&
+            /^[а-щьюяґєіїА-ЩЬЮЯҐЄІЇ'-]+$/u.test(word);
+    });
+}
+
+// DISPLAY RESULTS
+function displayResults(data) {
+
+    document.getElementById("originalWord").textContent = data.word;
+
+    document.getElementById("posBadge").textContent =
+        currentLanguage === "uk"
+            ? posName(data.pos)
+            : posName(data.pos);
+
+    const list = document.getElementById("synonymsList");
+    list.innerHTML = "";
+
+    data.synonyms.forEach((synonym, index) => {
+
+        const card = document.createElement("div");
+        card.className = "synonym-card";
+
+        const number = document.createElement("div");
+        number.className = "synonym-number";
+        number.textContent = `SYNONYM ${index + 1}`;
+
+        const word = document.createElement("div");
+        word.className = "synonym-word";
+        word.textContent = synonym;
+
+        card.append(number, word);
+        list.appendChild(card);
+    });
+
+    document.getElementById("source").textContent =
+        currentLanguage === "en"
+            ? "Source: Datamuse Dictionary / WordNet"
+            : "Джерело: Словко — Український WordNet";
+
+    resultBox.style.display = "block";
+}
+
+// MAIN SEARCH FUNCTION
+async function findSynonyms() {
+
+    const word = normalizeWord(input.value);
+    const settings = languageSettings[currentLanguage];
+
+    hideStatus();
+    resultBox.style.display = "none";
+
+    if (!word) {
+        showStatus(settings.invalid, "error");
+        return;
+    }
+
+    const validWord = currentLanguage === "en"
+        ? /^[a-zA-Z]+(?:['-][a-zA-Z]+)*$/.test(word)
+        : /^[а-щьюяґєіїА-ЩЬЮЯҐЄІЇ]+(?:[-'][а-щьюяґєіїА-ЩЬЮЯҐЄІЇ]+)*$/u.test(word);
+
+    if (!validWord) {
+        showStatus(settings.invalid, "error");
+        return;
+    }
+
+    setLoading(true);
+    showStatus(settings.loading, "info");
+
+    try {
+
+        const data = currentLanguage === "en"
+            ? await getEnglishSynonyms(word)
+            : await getUkrainianSynonyms(word);
+
+        hideStatus();
+
+        if (!data || data.synonyms.length < 2) {
+            showStatus(settings.empty, "error");
+            return;
+        }
+
+        displayResults(data);
+
+    } catch (error) {
+
+        console.error(error);
+        showStatus(settings.error, "error");
+
+    } finally {
+        setLoading(false);
+    }
+}
+</script>
+
+</body>
+</html>
